@@ -1,8 +1,8 @@
 {
   "id": "sample-01",
   "order": 1,
-  "title": "Độ hỗ trợ trong khai phá luật kết hợp",
-  "summary": "Giới thiệu khái niệm tập mục phổ biến và cách tính độ hỗ trợ (Support) trên dữ liệu giao dịch.",
+  "title": "Support in Association Rule Mining",
+  "summary": "Introduces frequent itemsets and how to compute Support over a transaction dataset.",
   "exam_weight": "high",
   "source_refs": [
     {
@@ -15,12 +15,12 @@
   ],
   "blocks": [
     {
-      "title": "Khái niệm độ hỗ trợ (Support)",
+      "title": "Support Concept",
       "origin": "ai_expanded",
-      "intuition": "Đo xem một món hoặc combo xuất hiện thường xuyên đến đâu trong toàn bộ hóa đơn.",
-      "summary_md": "Cho tập dữ liệu giao dịch $D$ và tập mục $A$. **Support** là tỷ lệ giao dịch chứa đồng thời mọi phần tử trong $A$.",
-      "worked_example_md": "| Hóa đơn | Mặt hàng |\n| --- | --- |\n| T1 | Sữa, Bánh |\n| T2 | Sữa |\n| T3 | Bánh |\n| T4 | Sữa, Bánh |\n\nTập $\\{\\text{Sữa}, \\text{Bánh}\\}$ xuất hiện ở 2/4 hóa đơn nên $\\text{Support} = 0.5$.",
-      "exam_pitfall": "Đừng nhầm Support (chia cho tổng số giao dịch $|D|$) với Confidence (chỉ chia cho số giao dịch chứa vế trái).",
+      "intuition": "Measures how frequently an item or bundle appears across all receipts.",
+      "summary_md": "Given a transaction dataset $D$ and an itemset $A$, **Support** is the fraction of transactions containing every item in $A$.",
+      "worked_example_md": "| Transaction | Items |\n| --- | --- |\n| T1 | Milk, Bread |\n| T2 | Milk |\n| T3 | Bread |\n| T4 | Milk, Bread |\n\nThe itemset $\\{ \\text{Milk}, \\text{Bread} \\}$ appears in 2 of 4 transactions, so $\\text{Support} = 0.5$.",
+      "exam_pitfall": "Do not confuse Support (divided by total transactions $|D|$) with Confidence (divided only by transactions containing the antecedent).",
       "source_refs": [
         {
           "file_id": "slide_01_sample.pdf",
@@ -36,10 +36,10 @@
     {
       "id": "f-sample-01-support",
       "lesson_id": "sample-01",
-      "name": "Độ hỗ trợ (Support)",
+      "name": "Support",
       "latex": "\\text{Support}(A) = \\frac{|\\{t \\in D : A \\subseteq t\\}|}{|D|}",
-      "variables_md": "$D$: tập toàn bộ giao dịch; $A$: tập mục cần xét; $|D|$: tổng số giao dịch.",
-      "when_to_use": "Dùng để lọc bỏ các tập mục hiếm trước khi sinh luật kết hợp.",
+      "variables_md": "$D$: full transaction dataset; $A$: target itemset; $|D|$: total number of transactions.",
+      "when_to_use": "Use to prune rare itemsets before generating association rules.",
       "source_refs": [
         {
           "file_id": "slide_01_sample.pdf",
@@ -57,7 +57,7 @@
       "lesson_id": "sample-01",
       "term_en": "Itemset",
       "term_vi": "Tập mục",
-      "definition": "Một tập hợp gồm một hoặc nhiều mặt hàng xuất hiện cùng nhau trong giao dịch.",
+      "definition": "A set of one or more items occurring together in a transaction.",
       "source_refs": [
         {
           "file_id": "slide_01_sample.pdf",
@@ -75,7 +75,7 @@
       "lesson_id": "sample-01",
       "kind": "mcq",
       "difficulty": "easy",
-      "prompt_md": "Giá trị của $\\text{Support}(A)$ luôn nằm trong đoạn nào?",
+      "prompt_md": "Which interval always contains $\\text{Support}(A)$?",
       "options": [
         "$[0, 1]$",
         "$[-1, 1]$",
@@ -84,7 +84,7 @@
       ],
       "correct_option_index": 0,
       "answer_md": "$[0, 1]$",
-      "solution_steps_md": "Tử số là số giao dịch chứa $A$ (từ $0$ đến $|D|$), mẫu số là $|D|$ nên tỷ lệ luôn thuộc $[0, 1]$.",
+      "solution_steps_md": "The numerator counts transactions containing $A$ (from $0$ to $|D|$), and the denominator is $|D|$, so the ratio always lies in $[0, 1]$.",
       "source_refs": [
         {
           "file_id": "slide_01_sample.pdf",
@@ -100,11 +100,11 @@
       "lesson_id": "sample-01",
       "kind": "calculation",
       "difficulty": "medium",
-      "prompt_md": "Trong 5 hóa đơn có 2 hóa đơn chứa cả cà phê và bánh ngọt. Tính $\\text{Support}(\\{\\text{cà phê}, \\text{bánh ngọt}\\})$.",
+      "prompt_md": "Out of 5 receipts, 2 contain both coffee and pastry. Compute $\\text{Support}(\\{\\text{coffee}, \\text{pastry}\\})$.",
       "options": [],
       "correct_option_index": null,
-      "answer_md": "0.4 (tức 40%)",
-      "solution_steps_md": "Bước 1: Xác định $|D| = 5$. Bước 2: Số giao dịch chứa cả hai món là $2$. Bước 3: $\\text{Support} = \\frac{2}{5} = 0.4$.",
+      "answer_md": "0.4 (40%)",
+      "solution_steps_md": "Step 1: $|D| = 5$. Step 2: Transactions containing both items = $2$. Step 3: $\\text{Support} = \\frac{2}{5} = 0.4$.",
       "source_refs": [
         {
           "file_id": "slide_01_sample.pdf",

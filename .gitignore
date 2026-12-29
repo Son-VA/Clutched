@@ -234,3 +234,8 @@ web/public/courses/*/pdfs/
 # OS dump files
 .DS_Store
 Thumbs.db
+
+courses/*/outbox/
+*.egg-info/
+
+personal/

@@ -29,27 +29,27 @@
     "FormulaItem": {
       "properties": {
         "id": {
-          "description": "Mã công thức duy nhất, ví dụ: f-dm-01-support",
+          "description": "Unique formula ID, e.g., f-dm-01-support",
           "title": "Id",
           "type": "string"
         },
         "lesson_id": {
-          "description": "Mã bài học chứa công thức này",
+          "description": "Parent lesson ID",
           "title": "Lesson Id",
           "type": "string"
         },
         "name": {
-          "description": "Tên công thức, giữ thuật ngữ tiếng Anh nếu có",
+          "description": "Formula name",
           "title": "Name",
           "type": "string"
         },
         "latex": {
-          "description": "Chuỗi LaTeX thuần cho KaTeX, không kèm dấu $$ hoặc $",
+          "description": "Pure LaTeX string for KaTeX with no dollar delimiters",
           "title": "Latex",
           "type": "string"
         },
         "variables_md": {
-          "description": "Giải thích ngắn gọn từng biến số trong công thức",
+          "description": "Concise explanation of each variable",
           "title": "Variables Md",
           "type": "string"
         },
@@ -63,7 +63,7 @@
             }
           ],
           "default": null,
-          "description": "Khi nào nên áp dụng công thức này khi làm bài thi",
+          "description": "When to apply this formula during an exam",
           "title": "When To Use"
         },
         "source_refs": {
@@ -87,27 +87,27 @@
     "GlossaryItem": {
       "properties": {
         "id": {
-          "description": "Mã thuật ngữ duy nhất, ví dụ: g-dm-01-itemset",
+          "description": "Unique glossary ID, e.g., g-dm-01-itemset",
           "title": "Id",
           "type": "string"
         },
         "lesson_id": {
-          "description": "Mã bài học liên quan",
+          "description": "Parent lesson ID",
           "title": "Lesson Id",
           "type": "string"
         },
         "term_en": {
-          "description": "Thuật ngữ tiếng Anh gốc",
+          "description": "Original English term",
           "title": "Term En",
           "type": "string"
         },
         "term_vi": {
-          "description": "Tên tiếng Việt dễ hiểu",
+          "description": "Clear Vietnamese equivalent",
           "title": "Term Vi",
           "type": "string"
         },
         "definition": {
-          "description": "Định nghĩa ngắn gọn 1 đến 2 câu để học thuộc nhanh",
+          "description": "Concise 1-2 sentence definition for quick recall",
           "title": "Definition",
           "type": "string"
         },
@@ -132,12 +132,12 @@
     "KnowledgeBlock": {
       "properties": {
         "title": {
-          "description": "Tiêu đề mục kiến thức",
+          "description": "Knowledge block heading",
           "title": "Title",
           "type": "string"
         },
         "origin": {
-          "description": "Ghi from_slide nếu bám sát ý trên slide; ghi ai_expanded nếu AI bổ sung trực giác, ví dụ hoặc giải thích sâu hơn",
+          "description": "Use from_slide for direct slide content; ai_expanded for added intuition, examples, or deeper explanations",
           "enum": [
             "from_slide",
             "ai_expanded"
@@ -146,12 +146,12 @@
           "type": "string"
         },
         "intuition": {
-          "description": "Giải thích trực giác ngắn gọn, dễ hiểu trước khi đi vào công thức hoặc định nghĩa",
+          "description": "Short plain-language intuition before formal definitions or math",
           "title": "Intuition",
           "type": "string"
         },
         "summary_md": {
-          "description": "Nội dung chi tiết bằng Markdown, giữ thuật ngữ tiếng Anh trong ngoặc, công thức toán bọc trong $...$ hoặc $$...$$",
+          "description": "Detailed explanation in Markdown with math wrapped in dollar delimiters",
           "title": "Summary Md",
           "type": "string"
         },
@@ -165,7 +165,7 @@
             }
           ],
           "default": null,
-          "description": "Ví dụ chạy tay từng bước, ưu tiên trình bày bằng bảng Markdown qua từng vòng lặp đối với thuật toán",
+          "description": "Step-by-step worked example (prefer a Markdown iteration table for algorithms)",
           "title": "Worked Example Md"
         },
         "exam_pitfall": {
@@ -178,11 +178,11 @@
             }
           ],
           "default": null,
-          "description": "Lỗi sai phổ biến hoặc bẫy đề thi cần tránh",
+          "description": "Common student mistake or exam trap to avoid",
           "title": "Exam Pitfall"
         },
         "source_refs": {
-          "description": "Trích dẫn nguồn gồm file_id và số trang gốc",
+          "description": "Original PDF citations with file_id and 1-indexed pages",
           "items": {
             "$ref": "#/$defs/SourceRef"
           },
@@ -219,7 +219,7 @@
           "type": "string"
         },
         "note": {
-          "description": "Giải thích ngắn vì sao hai bài học này liên kết với nhau",
+          "description": "Brief explanation of how the two lessons relate",
           "title": "Note",
           "type": "string"
         }
@@ -236,7 +236,7 @@
     "LessonPayload": {
       "properties": {
         "id": {
-          "description": "Khớp với SkeletonLesson.id",
+          "description": "Matches SkeletonLesson.id",
           "title": "Id",
           "type": "string"
         },
@@ -249,7 +249,7 @@
           "type": "string"
         },
         "summary": {
-          "description": "Tóm tắt mục tiêu bài học trong 2 đến 3 câu",
+          "description": "2-3 sentence summary of lesson objectives",
           "title": "Summary",
           "type": "string"
         },
@@ -311,17 +311,17 @@
     "QuestionItem": {
       "properties": {
         "id": {
-          "description": "Mã câu hỏi duy nhất, ví dụ: q-dm-01-01",
+          "description": "Unique question ID, e.g., q-dm-01-01",
           "title": "Id",
           "type": "string"
         },
         "lesson_id": {
-          "description": "Mã bài học liên quan",
+          "description": "Parent lesson ID",
           "title": "Lesson Id",
           "type": "string"
         },
         "kind": {
-          "description": "Chọn mcq cho trắc nghiệm hoặc calculation cho bài tính toán",
+          "description": "mcq for multiple choice or calculation for numeric problems",
           "enum": [
             "mcq",
             "calculation"
@@ -330,7 +330,7 @@
           "type": "string"
         },
         "difficulty": {
-          "description": "Độ khó: easy, medium, hard",
+          "description": "Difficulty: easy, medium, or hard",
           "enum": [
             "easy",
             "medium",
@@ -340,12 +340,12 @@
           "type": "string"
         },
         "prompt_md": {
-          "description": "Đề bài, hỗ trợ Markdown và LaTeX $...$",
+          "description": "Question prompt supporting Markdown and LaTeX",
           "title": "Prompt Md",
           "type": "string"
         },
         "options": {
-          "description": "Đúng 4 lựa chọn nếu kind='mcq'; để mảng rỗng [] nếu kind='calculation'",
+          "description": "Exactly 4 choices when kind='mcq'; empty list [] when kind='calculation'",
           "items": {
             "type": "string"
           },
@@ -362,16 +362,16 @@
             }
           ],
           "default": null,
-          "description": "Chỉ số đáp án đúng từ 0 đến 3 nếu kind='mcq'; để null nếu kind='calculation'",
+          "description": "0-based index (0..3) when kind='mcq'; null when kind='calculation'",
           "title": "Correct Option Index"
         },
         "answer_md": {
-          "description": "Đáp án cuối cùng ngắn gọn để đối chiếu nhanh",
+          "description": "Short final answer for quick checking",
           "title": "Answer Md",
           "type": "string"
         },
         "solution_steps_md": {
-          "description": "Lời giải chi tiết từng bước, hỗ trợ Markdown và LaTeX",
+          "description": "Step-by-step solution supporting Markdown and LaTeX",
           "title": "Solution Steps Md",
           "type": "string"
         },
@@ -398,12 +398,12 @@
     "SourceRef": {
       "properties": {
         "file_id": {
-          "description": "Tên file PDF trong courses/<course>/raw/, ví dụ: slide_02_apriori.pdf",
+          "description": "PDF filename inside courses/<course>/raw/, e.g., slide_02_apriori.pdf",
           "title": "File Id",
           "type": "string"
         },
         "pages": {
-          "description": "Danh sách số trang bắt đầu từ 1, ví dụ: [5, 6]",
+          "description": "1-indexed page numbers from the original PDF, e.g., [5, 6]",
           "items": {
             "type": "integer"
           },
@@ -423,7 +423,7 @@
     "schema_version": {
       "const": "1.0",
       "default": "1.0",
-      "description": "Phiên bản định dạng dữ liệu Clutched",
+      "description": "Clutched data format version",
       "title": "Schema Version",
       "type": "string"
     },
