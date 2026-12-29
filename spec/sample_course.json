@@ -1,0 +1,138 @@
+{
+  "schema_version": "1.0",
+  "course_id": "sample-course",
+  "title": "Khóa học mẫu Clutched",
+  "subtitle": "Ví dụ chuẩn để tham khảo định dạng đầu vào",
+  "language": "vi",
+  "features": {
+    "has_formulas": true,
+    "has_glossary": true,
+    "has_calculations": true,
+    "has_connections": true
+  },
+  "pdf_files": [
+    "slide_01_sample.pdf"
+  ],
+  "connections": [],
+  "lessons": [
+    {
+      "id": "sample-01",
+      "order": 1,
+      "title": "Độ hỗ trợ trong khai phá luật kết hợp",
+      "summary": "Giới thiệu khái niệm tập mục phổ biến và cách tính độ hỗ trợ (Support) trên dữ liệu giao dịch.",
+      "exam_weight": "high",
+      "source_refs": [
+        {
+          "file_id": "slide_01_sample.pdf",
+          "pages": [
+            2,
+            3
+          ]
+        }
+      ],
+      "blocks": [
+        {
+          "title": "Khái niệm độ hỗ trợ (Support)",
+          "origin": "ai_expanded",
+          "intuition": "Đo xem một món hoặc combo xuất hiện thường xuyên đến đâu trong toàn bộ hóa đơn.",
+          "summary_md": "Cho tập dữ liệu giao dịch $D$ và tập mục $A$. **Support** là tỷ lệ giao dịch chứa đồng thời mọi phần tử trong $A$.",
+          "worked_example_md": "| Hóa đơn | Mặt hàng |\n| --- | --- |\n| T1 | Sữa, Bánh |\n| T2 | Sữa |\n| T3 | Bánh |\n| T4 | Sữa, Bánh |\n\nTập $\\{\\text{Sữa}, \\text{Bánh}\\}$ xuất hiện ở 2/4 hóa đơn nên $\\text{Support} = 0.5$.",
+          "exam_pitfall": "Đừng nhầm Support (chia cho tổng số giao dịch $|D|$) với Confidence (chỉ chia cho số giao dịch chứa vế trái).",
+          "source_refs": [
+            {
+              "file_id": "slide_01_sample.pdf",
+              "pages": [
+                2,
+                3
+              ]
+            }
+          ]
+        }
+      ],
+      "formulas": [
+        {
+          "id": "f-sample-01-support",
+          "lesson_id": "sample-01",
+          "name": "Độ hỗ trợ (Support)",
+          "latex": "\\text{Support}(A) = \\frac{|\\{t \\in D : A \\subseteq t\\}|}{|D|}",
+          "variables_md": "$D$: tập toàn bộ giao dịch; $A$: tập mục cần xét; $|D|$: tổng số giao dịch.",
+          "when_to_use": "Dùng để lọc bỏ các tập mục hiếm trước khi sinh luật kết hợp.",
+          "source_refs": [
+            {
+              "file_id": "slide_01_sample.pdf",
+              "pages": [
+                2,
+                3
+              ]
+            }
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "id": "g-sample-01-itemset",
+          "lesson_id": "sample-01",
+          "term_en": "Itemset",
+          "term_vi": "Tập mục",
+          "definition": "Một tập hợp gồm một hoặc nhiều mặt hàng xuất hiện cùng nhau trong giao dịch.",
+          "source_refs": [
+            {
+              "file_id": "slide_01_sample.pdf",
+              "pages": [
+                2,
+                3
+              ]
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "q-sample-01-mcq",
+          "lesson_id": "sample-01",
+          "kind": "mcq",
+          "difficulty": "easy",
+          "prompt_md": "Giá trị của $\\text{Support}(A)$ luôn nằm trong đoạn nào?",
+          "options": [
+            "$[0, 1]$",
+            "$[-1, 1]$",
+            "$[0, +\\infty)$",
+            "$(1, 100]$"
+          ],
+          "correct_option_index": 0,
+          "answer_md": "$[0, 1]$",
+          "solution_steps_md": "Tử số là số giao dịch chứa $A$ (từ $0$ đến $|D|$), mẫu số là $|D|$ nên tỷ lệ luôn thuộc $[0, 1]$.",
+          "source_refs": [
+            {
+              "file_id": "slide_01_sample.pdf",
+              "pages": [
+                2,
+                3
+              ]
+            }
+          ]
+        },
+        {
+          "id": "q-sample-01-calc",
+          "lesson_id": "sample-01",
+          "kind": "calculation",
+          "difficulty": "medium",
+          "prompt_md": "Trong 5 hóa đơn có 2 hóa đơn chứa cả cà phê và bánh ngọt. Tính $\\text{Support}(\\{\\text{cà phê}, \\text{bánh ngọt}\\})$.",
+          "options": [],
+          "correct_option_index": null,
+          "answer_md": "0.4 (tức 40%)",
+          "solution_steps_md": "Bước 1: Xác định $|D| = 5$. Bước 2: Số giao dịch chứa cả hai món là $2$. Bước 3: $\\text{Support} = \\frac{2}{5} = 0.4$.",
+          "source_refs": [
+            {
+              "file_id": "slide_01_sample.pdf",
+              "pages": [
+                2,
+                3
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

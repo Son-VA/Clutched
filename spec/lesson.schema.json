@@ -1,0 +1,360 @@
+{
+  "$defs": {
+    "FormulaItem": {
+      "properties": {
+        "id": {
+          "description": "Mã công thức duy nhất, ví dụ: f-dm-01-support",
+          "title": "Id",
+          "type": "string"
+        },
+        "lesson_id": {
+          "description": "Mã bài học chứa công thức này",
+          "title": "Lesson Id",
+          "type": "string"
+        },
+        "name": {
+          "description": "Tên công thức, giữ thuật ngữ tiếng Anh nếu có",
+          "title": "Name",
+          "type": "string"
+        },
+        "latex": {
+          "description": "Chuỗi LaTeX thuần cho KaTeX, không kèm dấu $$ hoặc $",
+          "title": "Latex",
+          "type": "string"
+        },
+        "variables_md": {
+          "description": "Giải thích ngắn gọn từng biến số trong công thức",
+          "title": "Variables Md",
+          "type": "string"
+        },
+        "when_to_use": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Khi nào nên áp dụng công thức này khi làm bài thi",
+          "title": "When To Use"
+        },
+        "source_refs": {
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          },
+          "title": "Source Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "lesson_id",
+        "name",
+        "latex",
+        "variables_md"
+      ],
+      "title": "FormulaItem",
+      "type": "object"
+    },
+    "GlossaryItem": {
+      "properties": {
+        "id": {
+          "description": "Mã thuật ngữ duy nhất, ví dụ: g-dm-01-itemset",
+          "title": "Id",
+          "type": "string"
+        },
+        "lesson_id": {
+          "description": "Mã bài học liên quan",
+          "title": "Lesson Id",
+          "type": "string"
+        },
+        "term_en": {
+          "description": "Thuật ngữ tiếng Anh gốc",
+          "title": "Term En",
+          "type": "string"
+        },
+        "term_vi": {
+          "description": "Tên tiếng Việt dễ hiểu",
+          "title": "Term Vi",
+          "type": "string"
+        },
+        "definition": {
+          "description": "Định nghĩa ngắn gọn 1 đến 2 câu để học thuộc nhanh",
+          "title": "Definition",
+          "type": "string"
+        },
+        "source_refs": {
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          },
+          "title": "Source Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "lesson_id",
+        "term_en",
+        "term_vi",
+        "definition"
+      ],
+      "title": "GlossaryItem",
+      "type": "object"
+    },
+    "KnowledgeBlock": {
+      "properties": {
+        "title": {
+          "description": "Tiêu đề mục kiến thức",
+          "title": "Title",
+          "type": "string"
+        },
+        "origin": {
+          "description": "Ghi from_slide nếu bám sát ý trên slide; ghi ai_expanded nếu AI bổ sung trực giác, ví dụ hoặc giải thích sâu hơn",
+          "enum": [
+            "from_slide",
+            "ai_expanded"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "intuition": {
+          "description": "Giải thích trực giác ngắn gọn, dễ hiểu trước khi đi vào công thức hoặc định nghĩa",
+          "title": "Intuition",
+          "type": "string"
+        },
+        "summary_md": {
+          "description": "Nội dung chi tiết bằng Markdown, giữ thuật ngữ tiếng Anh trong ngoặc, công thức toán bọc trong $...$ hoặc $$...$$",
+          "title": "Summary Md",
+          "type": "string"
+        },
+        "worked_example_md": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Ví dụ chạy tay từng bước, ưu tiên trình bày bằng bảng Markdown qua từng vòng lặp đối với thuật toán",
+          "title": "Worked Example Md"
+        },
+        "exam_pitfall": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Lỗi sai phổ biến hoặc bẫy đề thi cần tránh",
+          "title": "Exam Pitfall"
+        },
+        "source_refs": {
+          "description": "Trích dẫn nguồn gồm file_id và số trang gốc",
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          },
+          "title": "Source Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "title",
+        "origin",
+        "intuition",
+        "summary_md"
+      ],
+      "title": "KnowledgeBlock",
+      "type": "object"
+    },
+    "QuestionItem": {
+      "properties": {
+        "id": {
+          "description": "Mã câu hỏi duy nhất, ví dụ: q-dm-01-01",
+          "title": "Id",
+          "type": "string"
+        },
+        "lesson_id": {
+          "description": "Mã bài học liên quan",
+          "title": "Lesson Id",
+          "type": "string"
+        },
+        "kind": {
+          "description": "Chọn mcq cho trắc nghiệm hoặc calculation cho bài tính toán",
+          "enum": [
+            "mcq",
+            "calculation"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "difficulty": {
+          "description": "Độ khó: easy, medium, hard",
+          "enum": [
+            "easy",
+            "medium",
+            "hard"
+          ],
+          "title": "Difficulty",
+          "type": "string"
+        },
+        "prompt_md": {
+          "description": "Đề bài, hỗ trợ Markdown và LaTeX $...$",
+          "title": "Prompt Md",
+          "type": "string"
+        },
+        "options": {
+          "description": "Đúng 4 lựa chọn nếu kind='mcq'; để mảng rỗng [] nếu kind='calculation'",
+          "items": {
+            "type": "string"
+          },
+          "title": "Options",
+          "type": "array"
+        },
+        "correct_option_index": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Chỉ số đáp án đúng từ 0 đến 3 nếu kind='mcq'; để null nếu kind='calculation'",
+          "title": "Correct Option Index"
+        },
+        "answer_md": {
+          "description": "Đáp án cuối cùng ngắn gọn để đối chiếu nhanh",
+          "title": "Answer Md",
+          "type": "string"
+        },
+        "solution_steps_md": {
+          "description": "Lời giải chi tiết từng bước, hỗ trợ Markdown và LaTeX",
+          "title": "Solution Steps Md",
+          "type": "string"
+        },
+        "source_refs": {
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          },
+          "title": "Source Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "lesson_id",
+        "kind",
+        "difficulty",
+        "prompt_md",
+        "answer_md",
+        "solution_steps_md"
+      ],
+      "title": "QuestionItem",
+      "type": "object"
+    },
+    "SourceRef": {
+      "properties": {
+        "file_id": {
+          "description": "Tên file PDF trong courses/<course>/raw/, ví dụ: slide_02_apriori.pdf",
+          "title": "File Id",
+          "type": "string"
+        },
+        "pages": {
+          "description": "Danh sách số trang bắt đầu từ 1, ví dụ: [5, 6]",
+          "items": {
+            "type": "integer"
+          },
+          "title": "Pages",
+          "type": "array"
+        }
+      },
+      "required": [
+        "file_id",
+        "pages"
+      ],
+      "title": "SourceRef",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "id": {
+      "description": "Khớp với SkeletonLesson.id",
+      "title": "Id",
+      "type": "string"
+    },
+    "order": {
+      "title": "Order",
+      "type": "integer"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "summary": {
+      "description": "Tóm tắt mục tiêu bài học trong 2 đến 3 câu",
+      "title": "Summary",
+      "type": "string"
+    },
+    "exam_weight": {
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ],
+      "title": "Exam Weight",
+      "type": "string"
+    },
+    "source_refs": {
+      "items": {
+        "$ref": "#/$defs/SourceRef"
+      },
+      "title": "Source Refs",
+      "type": "array"
+    },
+    "blocks": {
+      "items": {
+        "$ref": "#/$defs/KnowledgeBlock"
+      },
+      "title": "Blocks",
+      "type": "array"
+    },
+    "formulas": {
+      "items": {
+        "$ref": "#/$defs/FormulaItem"
+      },
+      "title": "Formulas",
+      "type": "array"
+    },
+    "glossary": {
+      "items": {
+        "$ref": "#/$defs/GlossaryItem"
+      },
+      "title": "Glossary",
+      "type": "array"
+    },
+    "questions": {
+      "items": {
+        "$ref": "#/$defs/QuestionItem"
+      },
+      "title": "Questions",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "order",
+    "title",
+    "summary",
+    "exam_weight"
+  ],
+  "title": "LessonPayload",
+  "type": "object"
+}
