@@ -3,8 +3,11 @@ import sys
 from pathlib import Path
 
 from clutched.commands.doctor import run_doctor
+from clutched.commands.expand import run_expand
 from clutched.commands.import_cmd import run_import
+from clutched.commands.pack import run_pack
 from clutched.commands.prompt import run_prompt
+from clutched.commands.skeleton import run_skeleton
 from clutched.schema import SCHEMA_VERSION, export_spec_files
 from clutched.validate import print_report, validate_file
 
@@ -108,6 +111,85 @@ def build_parser() -> argparse.ArgumentParser:
         help="Do not copy the repair prompt to clipboard on failure.",
     )
 
+    skeleton_parser = subparsers.add_parser(
+        "skeleton",
+        help="Scan all PDFs in raw/ via Gemini API and build a cached skeleton.json outline.",
+    )
+    skeleton_parser.add_argument("--course", required=True, help="Course ID under courses/.")
+    skeleton_parser.add_argument("--title", default=None, help="Course title override.")
+    skeleton_parser.add_argument("--lang", choices=["vi", "en"], default=None, help="Output language for outline text.")
+    skeleton_parser.add_argument(
+        "--chunk-pages",
+        type=int,
+        default=20,
+        help="Maximum pages per PDF chunk sent to the model (default: 20).",
+    )
+    skeleton_parser.add_argument(
+        "--mode",
+        choices=["fast", "deep"],
+        default="fast",
+        help="Model tier to use (default: fast).",
+    )
+    skeleton_parser.add_argument("--force", action="store_true", help="Ignore chunk cache and regenerate.")
+    skeleton_parser.add_argument("--dry-run", action="store_true", help="Show chunk plan without calling Gemini API.")
+
+    expand_parser = subparsers.add_parser(
+        "expand",
+        help="Generate cached LessonPayload JSON files from skeleton.json via Gemini API.",
+    )
+    expand_parser.add_argument("--course", required=True, help="Course ID under courses/.")
+    expand_parser.add_argument("--lesson", default=None, help="Expand only a single lesson ID.")
+    expand_parser.add_argument("--limit", type=int, default=None, help="Max pending lessons to call in this run.")
+    expand_parser.add_argument(
+        "--mode",
+        choices=["deep", "fast"],
+        default="deep",
+        help="Model tier to use (default: deep).",
+    )
+    expand_parser.add_argument("--lang", choices=["vi", "en"], default=None, help="Override output language.")
+    expand_parser.add_argument("--depth", default=None, help="Override explanation depth guidance.")
+    expand_parser.add_argument("--questions", default=None, help="Override minimum question target note.")
+    expand_parser.add_argument("--notes", default=None, help="Additional instructions for lessons.")
+    expand_parser.add_argument("--force", action="store_true", help="Regenerate even if cached and valid.")
+    expand_parser.add_argument("--strict", action="store_true", help="Treat validation warnings as failures.")
+    expand_parser.add_argument("--dry-run", action="store_true", help="Show pending plan without calling Gemini API.")
+
+    pack_parser = subparsers.add_parser(
+        "pack",
+        help="Assemble cached lessons into course.json, validate, and publish to web/public/courses/.",
+    )
+    pack_parser.add_argument("--course", required=True, help="Course ID under courses/.")
+    pack_parser.add_argument("--title", default=None, help="Course title override.")
+    pack_parser.add_argument("--subtitle", default=None, help="Optional course subtitle.")
+    pack_parser.add_argument("--lang", choices=["vi", "en"], default=None, help="Course language override.")
+    pack_parser.add_argument(
+        "--with-connections",
+        action="store_true",
+        help="Generate or load cached cross-lesson connections via Gemini API.",
+    )
+    pack_parser.add_argument(
+        "--force-connections",
+        action="store_true",
+        help="Regenerate connections even if cache/connections.json exists.",
+    )
+    pack_parser.add_argument(
+        "--connections-mode",
+        choices=["fast", "deep"],
+        default="fast",
+        help="Model tier for connections generation (default: fast).",
+    )
+    pack_parser.add_argument(
+        "--require-complete",
+        action="store_true",
+        help="Fail if any lesson in skeleton.json is missing from cache.",
+    )
+    pack_parser.add_argument("--strict", action="store_true", help="Fail if validation emits warnings.")
+    pack_parser.add_argument(
+        "--no-publish",
+        action="store_true",
+        help="Write courses/<id>/course.json only without copying to web/public/courses/.",
+    )
+
     return parser
 
 
@@ -163,6 +245,52 @@ def main() -> None:
                 file_path=args.file,
                 strict=args.strict,
                 no_repair_copy=args.no_repair_copy,
+            )
+        )
+
+    if args.command == "skeleton":
+        sys.exit(
+            run_skeleton(
+                course_id=args.course,
+                title=args.title,
+                lang=args.lang,
+                chunk_pages=args.chunk_pages,
+                mode=args.mode,
+                force=args.force,
+                dry_run=args.dry_run,
+            )
+        )
+
+    if args.command == "expand":
+        sys.exit(
+            run_expand(
+                course_id=args.course,
+                lesson_id=args.lesson,
+                limit=args.limit,
+                mode=args.mode,
+                lang=args.lang,
+                depth_note=args.depth,
+                question_targets=args.questions,
+                custom_notes=args.notes,
+                force=args.force,
+                strict=args.strict,
+                dry_run=args.dry_run,
+            )
+        )
+
+    if args.command == "pack":
+        sys.exit(
+            run_pack(
+                course_id=args.course,
+                title=args.title,
+                subtitle=args.subtitle,
+                lang=args.lang,
+                with_connections=args.with_connections,
+                force_connections=args.force_connections,
+                connections_mode=args.connections_mode,
+                require_complete=args.require_complete,
+                strict=args.strict,
+                no_publish=args.no_publish,
             )
         )
 

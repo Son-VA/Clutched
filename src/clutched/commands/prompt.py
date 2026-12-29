@@ -27,6 +27,10 @@ DEFAULT_QUESTIONS = (
     "At least 4 mcq questions and 2 calculation questions if the lesson involves formulas."
 )
 TEMPLATE_TOKEN_RE = re.compile(r"\{\{([A-Z0-9_]+)\}\}")
+SCHEMA_SECTION_RE = re.compile(
+    r"## JSON Schema \(`lesson\.schema\.json`\)\s+```json.*?```\s*",
+    re.DOTALL,
+)
 
 
 def render_template(template: str, values: dict[str, str]) -> str:
@@ -45,6 +49,91 @@ def format_bullets(items: list[str], empty_text: str) -> str:
 
 def load_skeleton(skeleton_path: Path) -> CourseSkeleton:
     return CourseSkeleton.model_validate_json(skeleton_path.read_text(encoding="utf-8"))
+
+
+def build_lesson_prompt_text(
+    course_title: str,
+    selected_lang: str,
+    lesson_id: str,
+    order: int,
+    title: str,
+    exam_weight: str,
+    pdf_name: str,
+    page_start: int,
+    page_end: int,
+    total_pages: int,
+    key_topics: list[str],
+    slide_gaps: list[str],
+    extra_ref_lines: list[str],
+    depth_note: str | None = None,
+    question_targets: str | None = None,
+    custom_notes: str | None = None,
+    include_schema: bool = True,
+) -> tuple[str, str]:
+    template_path = PROMPTS_DIR / "generate_lesson.md"
+    schema_path = SPEC_DIR / "lesson.schema.json"
+    sample_path = SPEC_DIR / "sample_lesson.json"
+
+    required_files = [template_path, sample_path]
+    if include_schema:
+        required_files.append(schema_path)
+    for required_file in required_files:
+        if not required_file.exists():
+            raise FileNotFoundError(
+                f"Missing required file {required_file}. "
+                "Run 'uv run clutched spec' or check spec/prompts/."
+            )
+
+    slice_len = page_end - page_start + 1
+    if page_start == 1 and page_end == total_pages:
+        page_note = (
+            f"The attached file is the full original PDF '{pdf_name}' "
+            f"(pages 1 to {total_pages}). Use those exact page numbers in source_refs[].pages."
+        )
+    else:
+        page_note = (
+            f"The attached file is a slice containing original pages {page_start} to {page_end} of "
+            f"'{pdf_name}' ({slice_len} pages total; page 1 of the attachment corresponds to "
+            f"original page {page_start}). Always set source_refs[].file_id to '{pdf_name}' "
+            f"(never the sliced filename) and map source_refs[].pages back to {page_start}..{page_end}."
+        )
+
+    lang_label = (
+        "Vietnamese (keep technical terms in English in parentheses)"
+        if selected_lang == "vi"
+        else "English"
+    )
+    resolved_depth = (depth_note or "").strip() or (
+        DEFAULT_DEPTH_VI if selected_lang == "vi" else DEFAULT_DEPTH_EN
+    )
+    resolved_questions = (question_targets or "").strip() or DEFAULT_QUESTIONS
+    resolved_notes = (custom_notes or "").strip() or "None."
+    schema_text = schema_path.read_text(encoding="utf-8").strip() if include_schema else ""
+
+    prompt_text = render_template(
+        template_path.read_text(encoding="utf-8"),
+        {
+            "LANGUAGE": lang_label,
+            "COURSE_TITLE": course_title,
+            "LESSON_ID": lesson_id,
+            "LESSON_ORDER": str(order),
+            "LESSON_TITLE": title,
+            "EXAM_WEIGHT": exam_weight,
+            "SOURCE_FILE_ID": pdf_name,
+            "PAGE_RANGE_NOTE": page_note,
+            "KEY_TOPICS": format_bullets(key_topics, "Cover all topics present in the attached document."),
+            "SLIDE_GAPS": format_bullets(slide_gaps, "Identify and expand any terse slides or skipped steps."),
+            "EXTRA_REFS": format_bullets(extra_ref_lines, "None."),
+            "DEPTH_NOTE": resolved_depth,
+            "QUESTION_TARGETS": resolved_questions,
+            "CUSTOM_NOTES": resolved_notes,
+            "LESSON_SCHEMA_JSON": schema_text,
+            "SAMPLE_LESSON_JSON": sample_path.read_text(encoding="utf-8").strip(),
+        },
+    )
+    if not include_schema:
+        prompt_text = SCHEMA_SECTION_RE.sub("", prompt_text)
+    return prompt_text, page_note
 
 
 def print_course_overview(course_id: str) -> int:
@@ -113,18 +202,6 @@ def run_prompt(
 ) -> int:
     if not lesson_id and not pdf_file:
         return print_course_overview(course_id)
-
-    template_path = PROMPTS_DIR / "generate_lesson.md"
-    schema_path = SPEC_DIR / "lesson.schema.json"
-    sample_path = SPEC_DIR / "sample_lesson.json"
-
-    for required_file in (template_path, schema_path, sample_path):
-        if not required_file.exists():
-            print(
-                f"ERROR: Missing required file {required_file}. "
-                "Run 'uv run clutched spec' or check spec/prompts/."
-            )
-            return 1
 
     settings = get_settings()
     paths = get_course_paths(course_id)
@@ -198,55 +275,36 @@ def run_prompt(
             for ref in resolved_lesson.extra_refs
         ]
 
+    try:
+        prompt_text, _ = build_lesson_prompt_text(
+            course_title=course_title,
+            selected_lang=selected_lang,
+            lesson_id=resolved_id,
+            order=resolved_order,
+            title=resolved_title,
+            exam_weight=resolved_weight,
+            pdf_name=resolved_pdf_name,
+            page_start=page_start,
+            page_end=page_end,
+            total_pages=total_pages,
+            key_topics=key_topics,
+            slide_gaps=slide_gaps,
+            extra_ref_lines=extra_ref_lines,
+            depth_note=depth_note,
+            question_targets=question_targets,
+            custom_notes=custom_notes,
+            include_schema=True,
+        )
+    except FileNotFoundError as err:
+        print(f"ERROR: {err}")
+        return 1
+
     slice_len = page_end - page_start + 1
     if page_start == 1 and page_end == total_pages:
         attach_path = src_pdf
-        page_note = (
-            f"The attached file is the full original PDF '{resolved_pdf_name}' "
-            f"(pages 1 to {total_pages}). Use those exact page numbers in source_refs[].pages."
-        )
     else:
         attach_path = paths["outbox"] / f"{resolved_id}.pdf"
         write_pdf_slice(src_pdf, page_start, page_end, attach_path)
-        page_note = (
-            f"The attached file is a slice containing original pages {page_start} to {page_end} of "
-            f"'{resolved_pdf_name}' ({slice_len} pages total; page 1 of the attachment corresponds to "
-            f"original page {page_start}). Always set source_refs[].file_id to '{resolved_pdf_name}' "
-            f"(never the sliced filename) and map source_refs[].pages back to {page_start}..{page_end}."
-        )
-
-    lang_label = (
-        "Vietnamese (keep technical terms in English in parentheses)"
-        if selected_lang == "vi"
-        else "English"
-    )
-    resolved_depth = (depth_note or "").strip() or (
-        DEFAULT_DEPTH_VI if selected_lang == "vi" else DEFAULT_DEPTH_EN
-    )
-    resolved_questions = (question_targets or "").strip() or DEFAULT_QUESTIONS
-    resolved_notes = (custom_notes or "").strip() or "None."
-
-    prompt_text = render_template(
-        template_path.read_text(encoding="utf-8"),
-        {
-            "LANGUAGE": lang_label,
-            "COURSE_TITLE": course_title,
-            "LESSON_ID": resolved_id,
-            "LESSON_ORDER": str(resolved_order),
-            "LESSON_TITLE": resolved_title,
-            "EXAM_WEIGHT": resolved_weight,
-            "SOURCE_FILE_ID": resolved_pdf_name,
-            "PAGE_RANGE_NOTE": page_note,
-            "KEY_TOPICS": format_bullets(key_topics, "Cover all topics present in the attached document."),
-            "SLIDE_GAPS": format_bullets(slide_gaps, "Identify and expand any terse slides or skipped steps."),
-            "EXTRA_REFS": format_bullets(extra_ref_lines, "None."),
-            "DEPTH_NOTE": resolved_depth,
-            "QUESTION_TARGETS": resolved_questions,
-            "CUSTOM_NOTES": resolved_notes,
-            "LESSON_SCHEMA_JSON": schema_path.read_text(encoding="utf-8").strip(),
-            "SAMPLE_LESSON_JSON": sample_path.read_text(encoding="utf-8").strip(),
-        },
-    )
 
     if out_path is not None:
         out_path.parent.mkdir(parents=True, exist_ok=True)

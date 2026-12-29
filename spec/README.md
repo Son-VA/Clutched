@@ -10,17 +10,13 @@ This directory defines the canonical JSON format (`schema_version: "1.0"`) so an
 - `sample_lesson.json`: Valid sample lesson payload.
 - `prompts/generate_lesson.md`: Prompt template for generating one lesson (`LessonPayload`).
 - `prompts/repair_json.md`: Prompt template for repairing invalid JSON output.
+- `prompts/build_skeleton.md`: Prompt template for chunked PDF outline extraction (`clutched skeleton`).
+- `prompts/build_connections.md`: Prompt template for cross-lesson connection mapping (`clutched pack --with-connections`).
 
-## Recommended Workflow (No API Key Required)
+## Workflow A: Web Chat (No API Key Required)
 
 1. Place source PDF files in `courses/<course-id>/raw/`.
-2. Generate a complete prompt copied directly to your clipboard (the CLI injects the schema, sample, and lesson metadata, and slices the relevant PDF pages into `outbox/` when needed):
-
-   ```bash
-   uv run clutched prompt --course <course-id> --lesson <lesson-id>
-   ```
-
-   Without a `skeleton.json`, target a PDF and page range directly:
+2. Generate a complete prompt copied directly to your clipboard:
 
    ```bash
    uv run clutched prompt --course <course-id> --pdf <filename>.pdf --pages 1-15 --lesson <lesson-id>
@@ -33,7 +29,33 @@ This directory defines the canonical JSON format (`schema_version: "1.0"`) so an
    uv run clutched import --course <course-id> --lesson <lesson-id> --clipboard
    ```
 
-5. If validation fails, the CLI automatically copies a repair prompt back to your clipboard. Paste it into the chat, copy the fixed JSON, and rerun step 4.
+5. If validation fails, paste the automatically copied repair prompt back into the chat and rerun step 4.
+6. Assemble and publish to the web app:
+
+   ```bash
+   uv run clutched pack --course <course-id>
+   ```
+
+## Workflow B: Automated Pipeline (Gemini API)
+
+1. Place source PDF files in `courses/<course-id>/raw/` and configure `GEMINI_API_KEY` in `.env`.
+2. Build and review the course outline (add `--dry-run` first to inspect chunks):
+
+   ```bash
+   uv run clutched skeleton --course <course-id>
+   ```
+
+3. Expand lessons into cached JSON payloads (use `--limit` to pace free-tier quota):
+
+   ```bash
+   uv run clutched expand --course <course-id> --limit 3
+   ```
+
+4. Validate, assemble `course.json`, optionally build cross-lesson links, and publish to `web/public/courses/`:
+
+   ```bash
+   uv run clutched pack --course <course-id> --with-connections
+   ```
 
 ## Manual Validation
 

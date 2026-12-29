@@ -14,6 +14,8 @@ MANUAL_SPEC_FILES = (
     "README.md",
     "prompts/generate_lesson.md",
     "prompts/repair_json.md",
+    "prompts/build_skeleton.md",
+    "prompts/build_connections.md",
 )
 EXPECTED_SPEC_FILES = GENERATED_SPEC_FILES + MANUAL_SPEC_FILES
 
@@ -50,7 +52,7 @@ def probe_model(client: genai.Client, model_name: str) -> bool:
             f"out={out_tokens} | thinking={thoughts} | reply={reply!r}"
         )
         return True
-    except Exception as err:
+    except Exception as err:  # noqa: BLE001
         elapsed = time.perf_counter() - start
         tag, reason = classify_probe_error(err)
         print(f"{tag:<5} {model_name:<24} | {elapsed:6.2f}s | {reason}")

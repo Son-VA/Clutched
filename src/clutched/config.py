@@ -57,7 +57,9 @@ def require_gemini_key(settings: Settings) -> str:
 
 
 def get_course_paths(course_id: str) -> dict[str, Path]:
-    course_dir = COURSES_DIR / course_id.strip()
+    slug = course_id.strip()
+    course_dir = COURSES_DIR / slug
+    web_course_dir = WEB_COURSES_DIR / slug
     return {
         "root": course_dir,
         "raw": course_dir / "raw",
@@ -65,6 +67,10 @@ def get_course_paths(course_id: str) -> dict[str, Path]:
         "cache": course_dir / "cache",
         "lesson_cache": course_dir / "cache" / "lessons",
         "skeleton_cache": course_dir / "cache" / "skeleton_chunks",
+        "connections_cache": course_dir / "cache" / "connections.json",
         "skeleton": course_dir / "skeleton.json",
         "course": course_dir / "course.json",
+        "web_root": web_course_dir,
+        "web_pdfs": web_course_dir / "pdfs",
+        "web_course": web_course_dir / "course.json",
     }
