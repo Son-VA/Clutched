@@ -1,122 +1,129 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { GraduationCap, HelpCircle, Moon, Sun } from "lucide-react";
+import { useEffect, useState } from "react";
+import { CourseView } from "./components/CourseView";
+import { GuideModal } from "./components/GuideModal";
+import { IngestModal, type IngestTab } from "./components/IngestModal";
+import { LibraryView } from "./components/LibraryView";
+import { useHashRoute } from "./lib/router";
+import { loadTheme, saveTheme, type ThemeMode } from "./lib/storage";
+import type { Language } from "./types/course";
 
-function App() {
-  const [count, setCount] = useState(0)
-
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+export interface IngestLaunchOptions {
+    tab: IngestTab;
+    courseId?: string;
+    title?: string;
+    language?: Language;
+    knownPdfFiles?: string[];
 }
 
-export default App
+export default function App() {
+    const route = useHashRoute();
+    const [theme, setTheme] = useState<ThemeMode>(() => loadTheme());
+    const [guideOpen, setGuideOpen] = useState(false);
+    const [ingest, setIngest] = useState<IngestLaunchOptions | null>(null);
+    const [refreshTick, setRefreshTick] = useState(0);
+
+    useEffect(() => {
+        document.documentElement.setAttribute("data-theme", theme);
+        saveTheme(theme);
+    }, [theme]);
+
+    const toggleTheme = () => {
+        setTheme((prev) => (prev === "light" ? "dark" : "light"));
+    };
+
+    const handleOpenIngest = (opts: IngestLaunchOptions) => {
+        setGuideOpen(false);
+        setIngest(opts);
+    };
+
+    const handleIngestSuccess = () => {
+        setRefreshTick((prev) => prev + 1);
+    };
+
+    return (
+        <div className="app-shell">
+            <header className="topbar">
+                <a href="#/" className="brand">
+                    <span className="brand__icon">
+                        <GraduationCap size={18} aria-hidden="true" />
+                    </span>
+                    <span className="brand__name">Clutched</span>
+                </a>
+
+                <div className="topbar__actions">
+                    <button
+                        type="button"
+                        className="btn-icon"
+                        onClick={() => setGuideOpen(true)}
+                        aria-label="Open study guide"
+                        title="Hướng dẫn & lệnh tương tác"
+                    >
+                        <HelpCircle size={17} aria-hidden="true" />
+                    </button>
+                    <button
+                        type="button"
+                        className="btn-icon"
+                        onClick={toggleTheme}
+                        aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+                        title={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+                    >
+                        {theme === "light" ? (
+                            <Moon size={17} aria-hidden="true" />
+                        ) : (
+                            <Sun size={17} aria-hidden="true" />
+                        )}
+                    </button>
+                </div>
+            </header>
+
+            {route.page === "library" ? (
+                <LibraryView
+                    refreshTick={refreshTick}
+                    onOpenIngest={(tab) => handleOpenIngest({ tab })}
+                />
+            ) : (
+                <CourseView
+                    key={route.courseId}
+                    courseId={route.courseId}
+                    activeTab={route.tab}
+                    lessonId={
+                        route.tab === "lesson" ? route.lessonId : undefined
+                    }
+                    refreshTick={refreshTick}
+                    onOpenIngest={handleOpenIngest}
+                />
+            )}
+
+            {guideOpen ? (
+                <GuideModal
+                    onClose={() => setGuideOpen(false)}
+                    defaultCourseId={
+                        route.page === "course" ? route.courseId : undefined
+                    }
+                    onOpenIngest={(tab) =>
+                        handleOpenIngest({
+                            tab,
+                            courseId:
+                                route.page === "course"
+                                    ? route.courseId
+                                    : undefined,
+                        })
+                    }
+                />
+            ) : null}
+
+            {ingest ? (
+                <IngestModal
+                    initialTab={ingest.tab}
+                    defaultCourseId={ingest.courseId}
+                    defaultTitle={ingest.title}
+                    defaultLanguage={ingest.language}
+                    knownPdfFiles={ingest.knownPdfFiles}
+                    onClose={() => setIngest(null)}
+                    onSuccess={handleIngestSuccess}
+                />
+            ) : null}
+        </div>
+    );
+}
