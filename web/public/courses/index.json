@@ -1,0 +1,25 @@
+{
+    "schema_version": "1.0",
+    "courses": [
+        {
+            "course_id": "sample-course",
+            "title": "Clutched Sample Course",
+            "subtitle": null,
+            "language": "en",
+            "lesson_count": 1,
+            "formula_count": 1,
+            "glossary_count": 1,
+            "question_count": 2,
+            "connection_count": 0,
+            "pdf_count": 0,
+            "features": {
+                "has_formulas": true,
+                "has_glossary": true,
+                "has_calculations": true,
+                "has_connections": false
+            },
+            "course_url": "/courses/sample-course/course.json",
+            "pdf_base_url": "/courses/sample-course/pdfs"
+        }
+    ]
+}

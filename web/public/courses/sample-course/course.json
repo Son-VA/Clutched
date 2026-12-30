@@ -1,0 +1,118 @@
+{
+    "schema_version": "1.0",
+    "course_id": "sample-course",
+    "title": "Clutched Sample Course",
+    "subtitle": null,
+    "language": "en",
+    "features": {
+        "has_formulas": true,
+        "has_glossary": true,
+        "has_calculations": true,
+        "has_connections": false
+    },
+    "pdf_files": ["slide_01_sample.pdf"],
+    "connections": [],
+    "lessons": [
+        {
+            "id": "sample-01",
+            "order": 1,
+            "title": "Support in Association Rule Mining",
+            "summary": "Introduces frequent itemsets and how to compute Support over a transaction dataset.",
+            "exam_weight": "high",
+            "source_refs": [
+                {
+                    "file_id": "slide_01_sample.pdf",
+                    "pages": [2, 3]
+                }
+            ],
+            "blocks": [
+                {
+                    "title": "Support Concept",
+                    "origin": "ai_expanded",
+                    "intuition": "Measures how frequently an item or bundle appears across all receipts.",
+                    "summary_md": "Given a transaction dataset $D$ and an itemset $A$, **Support** is the fraction of transactions containing every item in $A$.",
+                    "worked_example_md": "| Transaction | Items |\n| --- | --- |\n| T1 | Milk, Bread |\n| T2 | Milk |\n| T3 | Bread |\n| T4 | Milk, Bread |\n\nThe itemset $\\{ \\text{Milk}, \\text{Bread} \\}$ appears in 2 of 4 transactions, so $\\text{Support} = 0.5$.",
+                    "exam_pitfall": "Do not confuse Support (divided by total transactions $|D|$) with Confidence (divided only by transactions containing the antecedent).",
+                    "source_refs": [
+                        {
+                            "file_id": "slide_01_sample.pdf",
+                            "pages": [2, 3]
+                        }
+                    ]
+                }
+            ],
+            "formulas": [
+                {
+                    "id": "f-sample-01-support",
+                    "lesson_id": "sample-01",
+                    "name": "Support",
+                    "latex": "\\text{Support}(A) = \\frac{|\\{t \\in D : A \\subseteq t\\}|}{|D|}",
+                    "variables_md": "$D$: full transaction dataset; $A$: target itemset; $|D|$: total number of transactions.",
+                    "when_to_use": "Use to prune rare itemsets before generating association rules.",
+                    "source_refs": [
+                        {
+                            "file_id": "slide_01_sample.pdf",
+                            "pages": [2, 3]
+                        }
+                    ]
+                }
+            ],
+            "glossary": [
+                {
+                    "id": "g-sample-01-itemset",
+                    "lesson_id": "sample-01",
+                    "term_en": "Itemset",
+                    "term_vi": "Tập mục",
+                    "definition": "A set of one or more items occurring together in a transaction.",
+                    "source_refs": [
+                        {
+                            "file_id": "slide_01_sample.pdf",
+                            "pages": [2, 3]
+                        }
+                    ]
+                }
+            ],
+            "questions": [
+                {
+                    "id": "q-sample-01-mcq",
+                    "lesson_id": "sample-01",
+                    "kind": "mcq",
+                    "difficulty": "easy",
+                    "prompt_md": "Which interval always contains $\\text{Support}(A)$?",
+                    "options": [
+                        "$[0, 1]$",
+                        "$[-1, 1]$",
+                        "$[0, +\\infty)$",
+                        "$(1, 100]$"
+                    ],
+                    "correct_option_index": 0,
+                    "answer_md": "$[0, 1]$",
+                    "solution_steps_md": "The numerator counts transactions containing $A$ (from $0$ to $|D|$), and the denominator is $|D|$, so the ratio always lies in $[0, 1]$.",
+                    "source_refs": [
+                        {
+                            "file_id": "slide_01_sample.pdf",
+                            "pages": [2, 3]
+                        }
+                    ]
+                },
+                {
+                    "id": "q-sample-01-calc",
+                    "lesson_id": "sample-01",
+                    "kind": "calculation",
+                    "difficulty": "medium",
+                    "prompt_md": "Out of 5 receipts, 2 contain both coffee and pastry. Compute $\\text{Support}(\\{\\text{coffee}, \\text{pastry}\\})$.",
+                    "options": [],
+                    "correct_option_index": null,
+                    "answer_md": "0.4 (40%)",
+                    "solution_steps_md": "Step 1: $|D| = 5$. Step 2: Transactions containing both items = $2$. Step 3: $\\text{Support} = \\frac{2}{5} = 0.4$.",
+                    "source_refs": [
+                        {
+                            "file_id": "slide_01_sample.pdf",
+                            "pages": [2, 3]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
