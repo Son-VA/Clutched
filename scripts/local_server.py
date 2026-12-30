@@ -123,9 +123,7 @@ def read_json_file(path: Path, default: Any) -> Any:
 def validate_course_id(course_id: str) -> str:
     cleaned = course_id.strip().lower()
     if not COURSE_ID_RE.match(cleaned):
-        raise ValueError(
-            "Course ID chỉ gồm chữ thường không dấu (a-z), số (0-9), dấu gạch ngang (-) hoặc gạch dưới (_)."
-        )
+        raise ValueError("Mã môn học chỉ gồm chữ thường không dấu (a-z), số (0-9), dấu - hoặc _.")
     return cleaned
 
 
@@ -241,7 +239,7 @@ def extract_pdf_pages(pdf_path: Path, caps: dict[str, Any]) -> dict[str, Any]:
             pages_out.append({"page": page_idx, "mode": mode, "text": raw_text})
     else:
         warnings.append(
-            "Chưa có pymupdf hoặc pypdf nên file PDF đã được lưu nhưng chưa trích xuất text. Cài nhanh: uv add pymupdf"
+            "File PDF gốc đã được lưu. Chưa tách được nội dung chữ tự động từ file này, bạn vẫn mở xem trực tiếp được."
         )
 
     text_pages = sum(1 for p in pages_out if p["mode"] == "text")
@@ -250,7 +248,7 @@ def extract_pdf_pages(pdf_path: Path, caps: dict[str, Any]) -> dict[str, Any]:
 
     if needs_ocr_pages > 0 and not caps["ocr_ready"]:
         warnings.append(
-            f"Phát hiện {needs_ocr_pages} trang ít text/scan chưa OCR tự động (cần cài pymupdf + pillow + pytesseract + tesseract binary)."
+            f"Có {needs_ocr_pages} trang ảnh scan chưa nhận dạng chữ tự động — bấm nguồn PDF bên dưới để xem trực tiếp."
         )
 
     return {
@@ -277,11 +275,8 @@ def make_draft_lesson(file_id: str, extracted: dict[str, Any], order: int) -> di
             {
                 "title": "PDF đã lưu (chưa trích xuất nội dung)",
                 "origin": "from_slide",
-                "intuition": "File gốc đã được gắn vào kho tài liệu của môn. Mở nguồn PDF bên dưới hoặc cài pymupdf để trích xuất text tự động.",
-                "summary_md": (
-                    f"Tệp `{file_id}` đã sẵn sàng ở mục **Source PDFs**. "
-                    "Chạy `uv add pymupdf` rồi khởi động lại server nếu muốn tách text từng trang."
-                ),
+                "intuition": "File PDF gốc đã sẵn sàng để mở xem trực tiếp.",
+                "summary_md": f"Tệp `{file_id}` đã được lưu. Bấm nguồn PDF bên dưới để mở xem trực tiếp.",
                 "source_refs": [{"file_id": file_id, "pages": [1]}],
             }
         )
@@ -305,7 +300,7 @@ def make_draft_lesson(file_id: str, extracted: dict[str, Any], order: int) -> di
                     sections.append(f"**Trang {page_no}{tag}:**\n\n{text}")
             joined = "\n\n---\n\n".join(sections)
             if len(joined) > MAX_PREVIEW_CHARS_PER_BLOCK:
-                joined = joined[:MAX_PREVIEW_CHARS_PER_BLOCK].rstrip() + "\n\n… _(Nội dung đầy đủ lưu trong thư mục `extracted/`.)_"
+                joined = joined[:MAX_PREVIEW_CHARS_PER_BLOCK].rstrip() + "\n\n… _(Bản xem nhanh đã rút gọn; bấm nguồn PDF bên dưới để đọc đầy đủ.)_"
             label = f"Trang {p_start}" if p_start == p_end else f"Trang {p_start}–{p_end}"
             blocks.append(
                 {
@@ -329,7 +324,7 @@ def make_draft_lesson(file_id: str, extracted: dict[str, Any], order: int) -> di
         "id": lesson_id,
         "order": order,
         "title": stem,
-        "summary": f"Bài học nháp từ PDF ({', '.join(summary_parts)}). Thay thế bằng bản JSON đã biên soạn qua luồng Import JSON khi cần.",
+        "summary": f"Bản nháp tạo từ PDF gốc ({', '.join(summary_parts)}).",
         "exam_weight": "medium",
         "source_refs": [{"file_id": file_id, "pages": page_nums or [1]}],
         "blocks": blocks,
@@ -483,7 +478,7 @@ def validate_source_refs(refs: Any, path: str, errors: list[str], warnings: list
         if not isinstance(file_id, str) or not file_id.strip():
             errors.append(f"{loc}.file_id: phải là chuỗi không rỗng.")
         elif known_pdfs and unicodedata.normalize("NFC", file_id) not in known_pdfs:
-            warnings.append(f"{loc}.file_id ('{file_id}') chưa có trong thư mục pdfs/ của môn này.")
+            warnings.append(f"{loc}.file_id ('{file_id}') chưa có trong danh sách PDF đã tải lên của môn này.")
         pages = ref.get("pages")
         if not isinstance(pages, list) or not pages:
             errors.append(f"{loc}.pages: phải là mảng số trang (>= 1).")
@@ -651,7 +646,8 @@ class ClutchedHandler(BaseHTTPRequestHandler):
         except ValueError as exc:
             self.send_json(400, {"ok": False, "error": str(exc)})
         except Exception as exc:
-            self.send_json(500, {"ok": False, "error": f"Lỗi server nội bộ: {exc}"})
+            print(f"[clutched-api] Internal error: {exc}", file=sys.stderr)
+            self.send_json(500, {"ok": False, "error": "Không thể xử lý yêu cầu lúc này. Vui lòng thử lại."})
 
     def handle_upload_pdfs(self) -> None:
         content_type = self.headers.get("Content-Type", "")
