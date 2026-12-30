@@ -103,9 +103,6 @@ export function CourseOverview({
                     <span className="badge badge--accent">
                         {course.language.toUpperCase()}
                     </span>
-                    <span className="badge badge--neutral">
-                        Schema v{course.schema_version}
-                    </span>
                 </div>
                 <h1>{course.title}</h1>
                 {course.subtitle ? (
@@ -119,10 +116,10 @@ export function CourseOverview({
                             className="btn-primary"
                         >
                             {completedSet.size === 0
-                                ? "Start learning"
+                                ? "Bắt đầu học"
                                 : completedSet.size === lessons.length
-                                  ? "Review first lesson"
-                                  : `Continue: Lesson ${formatOrder(nextLesson.order)}`}
+                                  ? "Xem lại từ bài đầu"
+                                  : `Tiếp tục: Bài ${formatOrder(nextLesson.order)}`}
                             <ArrowRight size={16} aria-hidden="true" />
                         </a>
                     ) : null}
@@ -149,7 +146,7 @@ export function CourseOverview({
                 <div className="card kpi-card">
                     <span className="kpi-card__label">
                         <BookOpen size={15} aria-hidden="true" />
-                        Lessons done
+                        Bài đã học
                     </span>
                     <strong className="kpi-card__value">
                         {completedSet.size} / {lessons.length}
@@ -164,34 +161,34 @@ export function CourseOverview({
                 <div className="card kpi-card">
                     <span className="kpi-card__label">
                         <HelpCircle size={15} aria-hidden="true" />
-                        Practice progress
+                        Tiến độ luyện tập
                     </span>
                     <strong className="kpi-card__value">
                         {answeredCount} / {totalQuestions}
                     </strong>
-                    <span className="kpi-card__hint">questions attempted</span>
+                    <span className="kpi-card__hint">câu đã làm</span>
                 </div>
                 <div className="card kpi-card">
                     <span className="kpi-card__label">
                         <FlaskConical size={15} aria-hidden="true" />
-                        Formulas
+                        Công thức
                     </span>
                     <strong className="kpi-card__value">{totalFormulas}</strong>
-                    <span className="kpi-card__hint">ready in cheat sheet</span>
+                    <span className="kpi-card__hint">trong bảng tổng hợp</span>
                 </div>
                 <div className="card kpi-card">
                     <span className="kpi-card__label">
                         <Layers size={15} aria-hidden="true" />
-                        Glossary
+                        Thuật ngữ
                     </span>
                     <strong className="kpi-card__value">{totalGlossary}</strong>
-                    <span className="kpi-card__hint">key exam terms</span>
+                    <span className="kpi-card__hint">từ khóa trọng tâm</span>
                 </div>
             </section>
 
             <section className="section-block">
                 <div className="section-header">
-                    <h2>Lessons</h2>
+                    <h2>Danh sách bài học</h2>
                     <div className="filter-pills">
                         {(["all", "high", "medium", "low"] as const).map(
                             (level) => (
@@ -202,7 +199,7 @@ export function CourseOverview({
                                     onClick={() => setWeightFilter(level)}
                                 >
                                     {level === "all"
-                                        ? "All"
+                                        ? "Tất cả"
                                         : getExamWeightLabel(level)}
                                 </button>
                             ),
@@ -214,7 +211,7 @@ export function CourseOverview({
                     <div className="card empty-inline">
                         {lessons.length === 0
                             ? "Chưa có bài học nào trong môn này. Bấm Thêm PDF hoặc Import JSON ở trên để bắt đầu."
-                            : "No lessons match this priority filter."}
+                            : "Không có bài học nào ở mức ưu tiên này."}
                     </div>
                 ) : (
                     <div className="lesson-list">
@@ -255,15 +252,15 @@ export function CourseOverview({
                                             {lesson.summary}
                                         </p>
                                         <div className="lesson-row__meta">
-                                            <span>{blockCount} blocks</span>
+                                            <span>{blockCount} mục</span>
                                             {formulaCount > 0 ? (
                                                 <span>
-                                                    {formulaCount} formulas
+                                                    {formulaCount} công thức
                                                 </span>
                                             ) : null}
                                             {questionCount > 0 ? (
                                                 <span>
-                                                    {questionCount} questions
+                                                    {questionCount} câu hỏi
                                                 </span>
                                             ) : null}
                                         </div>
@@ -283,15 +280,17 @@ export function CourseOverview({
                                             }
                                             aria-label={
                                                 isDone
-                                                    ? `Mark ${lesson.title} incomplete`
-                                                    : `Mark ${lesson.title} complete`
+                                                    ? `Đánh dấu chưa học ${lesson.title}`
+                                                    : `Đánh dấu đã học ${lesson.title}`
                                             }
                                         >
                                             <CheckCircle2
                                                 size={15}
                                                 aria-hidden="true"
                                             />
-                                            {isDone ? "Done" : "Mark done"}
+                                            {isDone
+                                                ? "Đã học"
+                                                : "Đánh dấu xong"}
                                         </button>
                                         <a
                                             href={lessonPath(
@@ -300,7 +299,7 @@ export function CourseOverview({
                                             )}
                                             className="btn-ghost btn-sm"
                                         >
-                                            Open
+                                            Mở bài
                                             <ArrowRight
                                                 size={14}
                                                 aria-hidden="true"
@@ -317,7 +316,7 @@ export function CourseOverview({
             {pdfFiles.length > 0 ? (
                 <section className="section-block">
                     <div className="section-header">
-                        <h2>Source PDFs</h2>
+                        <h2>Tài liệu PDF gốc</h2>
                     </div>
                     <div className="pdf-list">
                         {pdfFiles.map((file) => (

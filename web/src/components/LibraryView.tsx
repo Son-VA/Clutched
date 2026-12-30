@@ -7,7 +7,6 @@ import {
     HelpCircle,
     Layers,
     Search,
-    Terminal,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { coursePath } from "../lib/router";
@@ -28,7 +27,7 @@ export function LibraryView({ refreshTick, onOpenIngest }: LibraryViewProps) {
 
     useEffect(() => {
         void refreshTick;
-        document.title = "Clutched — Study Packs";
+        document.title = "Clutched — Thư viện môn học";
         const controller = new AbortController();
 
         fetch("/courses/index.json", {
@@ -43,9 +42,7 @@ export function LibraryView({ refreshTick, onOpenIngest }: LibraryViewProps) {
                     } as CourseManifest;
                 }
                 if (!resp.ok) {
-                    throw new Error(
-                        `HTTP ${resp.status} while loading course manifest.`,
-                    );
+                    throw new Error("Không thể tải danh sách môn học lúc này.");
                 }
                 return (await resp.json()) as CourseManifest;
             })
@@ -61,7 +58,7 @@ export function LibraryView({ refreshTick, onOpenIngest }: LibraryViewProps) {
                 setError(
                     err instanceof Error
                         ? err.message
-                        : "Unable to load courses.",
+                        : "Không thể tải danh sách môn học.",
                 );
             })
             .finally(() => {
@@ -81,8 +78,7 @@ export function LibraryView({ refreshTick, onOpenIngest }: LibraryViewProps) {
         return courses.filter(
             (course) =>
                 course.title.toLowerCase().includes(query) ||
-                (course.subtitle ?? "").toLowerCase().includes(query) ||
-                course.course_id.toLowerCase().includes(query),
+                (course.subtitle ?? "").toLowerCase().includes(query),
         );
     }, [courses, search]);
 
@@ -90,12 +86,11 @@ export function LibraryView({ refreshTick, onOpenIngest }: LibraryViewProps) {
         <main className="library-page">
             <section className="library-hero">
                 <div>
-                    <p className="eyebrow">Exam-focused study packs</p>
-                    <h1>Course Library</h1>
+                    <p className="eyebrow">Ôn tập nhanh từ tài liệu gốc</p>
+                    <h1>Thư viện môn học</h1>
                     <p className="library-hero__sub">
-                        Structured lessons, formulas, glossary recall, and
-                        graded practice generated straight from your course
-                        PDFs.
+                        Tải lên file hoặc cả thư mục PDF để tạo bài học, công
+                        thức, từ vựng và câu hỏi luyện tập.
                     </p>
                 </div>
 
@@ -105,7 +100,7 @@ export function LibraryView({ refreshTick, onOpenIngest }: LibraryViewProps) {
                             <Search size={16} aria-hidden="true" />
                             <input
                                 type="search"
-                                placeholder="Filter courses..."
+                                placeholder="Tìm môn học..."
                                 value={search}
                                 onChange={(event) =>
                                     setSearch(event.target.value)
@@ -144,15 +139,19 @@ export function LibraryView({ refreshTick, onOpenIngest }: LibraryViewProps) {
                 </div>
             ) : error ? (
                 <div className="empty-state card">
-                    <h2>Could not load courses</h2>
+                    <h2>Không tải được môn học</h2>
                     <p>{error}</p>
                 </div>
             ) : courses.length === 0 ? (
                 <div className="empty-state card">
                     <div className="empty-state__icon">
-                        <Terminal size={24} aria-hidden="true" />
+                        <FolderUp size={24} aria-hidden="true" />
                     </div>
-                    <h2>No published courses yet</h2>
+                    <h2>Chưa có môn học nào</h2>
+                    <p>
+                        Kéo thả file hoặc cả thư mục PDF để bắt đầu ngay, hoặc
+                        chọn file JSON đã soạn sẵn.
+                    </p>
                     <div className="hero-actions">
                         <button
                             type="button"
@@ -171,25 +170,11 @@ export function LibraryView({ refreshTick, onOpenIngest }: LibraryViewProps) {
                             Import JSON
                         </button>
                     </div>
-                    <p>
-                        Để upload PDF hoặc lưu JSON trực tiếp từ web, bật local
-                        API trước:
-                    </p>
-                    <pre className="code-snippet">
-                        {`uv run python scripts/local_server.py`}
-                    </pre>
-                    <p className="empty-state__hint">
-                        Hoặc publish thử môn mẫu bằng CLI:
-                    </p>
-                    <pre className="code-snippet">
-                        {`uv run clutched import --course sample-course --lesson sample-01 --file spec/sample_lesson.json
-uv run clutched pack --course sample-course --title "Clutched Sample Course" --lang en`}
-                    </pre>
                 </div>
             ) : filtered.length === 0 ? (
                 <div className="empty-state card">
-                    <h2>No matching courses</h2>
-                    <p>Try a different search term.</p>
+                    <h2>Không tìm thấy môn học phù hợp</h2>
+                    <p>Thử nhập từ khóa khác.</p>
                 </div>
             ) : (
                 <div className="course-grid">
@@ -220,9 +205,6 @@ uv run clutched pack --course sample-course --title "Clutched Sample Course" --l
                                     <span className="badge badge--accent">
                                         {course.language.toUpperCase()}
                                     </span>
-                                    <span className="course-card__id">
-                                        {course.course_id}
-                                    </span>
                                 </div>
 
                                 <h2 className="course-card__title">
@@ -240,28 +222,25 @@ uv run clutched pack --course sample-course --title "Clutched Sample Course" --l
                                             size={14}
                                             aria-hidden="true"
                                         />
-                                        {course.lesson_count}{" "}
-                                        {course.lesson_count === 1
-                                            ? "lesson"
-                                            : "lessons"}
+                                        {course.lesson_count} bài
                                     </span>
                                     <span>
                                         <FlaskConical
                                             size={14}
                                             aria-hidden="true"
                                         />
-                                        {course.formula_count} formulas
+                                        {course.formula_count} công thức
                                     </span>
                                     <span>
                                         <Layers size={14} aria-hidden="true" />
-                                        {course.glossary_count} terms
+                                        {course.glossary_count} thuật ngữ
                                     </span>
                                     <span>
                                         <HelpCircle
                                             size={14}
                                             aria-hidden="true"
                                         />
-                                        {course.question_count} questions
+                                        {course.question_count} câu hỏi
                                     </span>
                                     {course.pdf_count > 0 ? (
                                         <span>
@@ -269,7 +248,7 @@ uv run clutched pack --course sample-course --title "Clutched Sample Course" --l
                                                 size={14}
                                                 aria-hidden="true"
                                             />
-                                            {course.pdf_count} PDFs
+                                            {course.pdf_count} PDF
                                         </span>
                                     ) : null}
                                 </div>
@@ -278,7 +257,7 @@ uv run clutched pack --course sample-course --title "Clutched Sample Course" --l
                                     <div className="progress-block__meta">
                                         <span>
                                             {doneCount} / {course.lesson_count}{" "}
-                                            done
+                                            đã học
                                         </span>
                                         <span>{pct}%</span>
                                     </div>
