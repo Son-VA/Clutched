@@ -1,8 +1,6 @@
 import {
     AlertTriangle,
-    Check,
     CheckCircle2,
-    Copy,
     Download,
     FileJson,
     FileText,
@@ -22,7 +20,6 @@ export type IngestTab = "pdf" | "json";
 interface ServerCapabilities {
     pdf_engine: string;
     ocr_ready: boolean;
-    tesseract_langs: string[];
 }
 
 interface SavedPdfResult {
@@ -108,6 +105,12 @@ function formatBytes(bytes: number): string {
     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+const IMPORT_MODE_LABELS: Record<string, string> = {
+    course_pack: "đã cập nhật toàn bộ môn",
+    lesson_updated: "đã cập nhật bài học",
+    lesson_added: "đã thêm bài học mới",
+};
+
 export function IngestModal({
     initialTab,
     defaultCourseId,
@@ -147,7 +150,6 @@ export function IngestModal({
         warnings: string[];
     } | null>(null);
 
-    const [copiedCmd, setCopiedCmd] = useState(false);
     const folderInputRef = useRef<HTMLInputElement | null>(null);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const jsonInputRef = useRef<HTMLInputElement | null>(null);
@@ -210,6 +212,20 @@ export function IngestModal({
         );
         setUploadReport(null);
         setSubmitError(null);
+
+        if (onlyPdf.length > 0 && !courseTitle.trim()) {
+            const firstRel = onlyPdf[0].relPath.normalize("NFC");
+            const inferred = firstRel.includes("/")
+                ? firstRel.split("/")[0]
+                : firstRel.replace(/\.pdf$/i, "");
+            if (inferred) {
+                setCourseTitle(inferred);
+                if (!idTouched) {
+                    setCourseId(slugifyCourseId(inferred));
+                }
+            }
+        }
+
         setPdfs((prev) => {
             const map = new Map<string, SelectedPdf>();
             for (const item of prev)
@@ -238,20 +254,11 @@ export function IngestModal({
             .catch(() => setSubmitError("Không đọc được file JSON."));
     };
 
-    const handleCopyServerCmd = () => {
-        void navigator.clipboard
-            .writeText("uv run python scripts/local_server.py")
-            .then(() => {
-                setCopiedCmd(true);
-                window.setTimeout(() => setCopiedCmd(false), 1800);
-            });
-    };
-
     const handleUploadSubmit = async () => {
         const finalId =
             slugifyCourseId(courseId) || slugifyCourseId(courseTitle);
         if (!finalId) {
-            setSubmitError("Nhập tên môn học hoặc Course ID trước khi upload.");
+            setSubmitError("Nhập tên môn học trước khi tải lên.");
             return;
         }
         if (pdfs.length === 0) {
@@ -288,7 +295,7 @@ export function IngestModal({
                 skipped?: string[];
             };
             if (!resp.ok || !data.ok) {
-                throw new Error(data.error ?? `HTTP ${resp.status}`);
+                throw new Error(data.error ?? "Tải file lên không thành công.");
             }
             const targetId = data.course_id ?? finalId;
             setUploadReport({
@@ -300,7 +307,9 @@ export function IngestModal({
             onSuccess(targetId);
         } catch (err) {
             setSubmitError(
-                err instanceof Error ? err.message : "Upload thất bại.",
+                err instanceof Error
+                    ? err.message
+                    : "Tải file lên không thành công.",
             );
         } finally {
             setSubmitting(false);
@@ -311,11 +320,11 @@ export function IngestModal({
         const finalId =
             slugifyCourseId(courseId) || slugifyCourseId(courseTitle);
         if (!finalId) {
-            setSubmitError("Nhập tên môn học hoặc Course ID trước khi import.");
+            setSubmitError("Nhập tên môn học trước khi lưu.");
             return;
         }
         if (!validation.ok || !validation.parsed) {
-            setSubmitError("Sửa hết lỗi schema JSON trước khi import.");
+            setSubmitError("Sửa hết các lỗi được báo bên dưới trước khi lưu.");
             return;
         }
 
@@ -346,7 +355,7 @@ export function IngestModal({
                 const detail = data.errors?.length
                     ? data.errors.join(" | ")
                     : data.error;
-                throw new Error(detail ?? `HTTP ${resp.status}`);
+                throw new Error(detail ?? "Không thể lưu file JSON.");
             }
             const targetId = data.course_id ?? finalId;
             setJsonSuccess({
@@ -357,7 +366,7 @@ export function IngestModal({
             onSuccess(targetId);
         } catch (err) {
             setSubmitError(
-                err instanceof Error ? err.message : "Import JSON thất bại.",
+                err instanceof Error ? err.message : "Không thể lưu file JSON.",
             );
         } finally {
             setSubmitting(false);
@@ -372,7 +381,7 @@ export function IngestModal({
         const url = URL.createObjectURL(blob);
         const anchor = document.createElement("a");
         anchor.href = url;
-        anchor.download = `${validation.kind === "course" ? "course" : "lesson"}.validated.json`;
+        anchor.download = `${validation.kind === "course" ? "course" : "lesson"}.checked.json`;
         anchor.click();
         URL.revokeObjectURL(url);
     };
@@ -393,7 +402,7 @@ export function IngestModal({
             >
                 <div className="modal-head">
                     <div>
-                        <p className="eyebrow">2 luồng đầu vào tách riêng</p>
+                        <p className="eyebrow">Tải lên tài liệu</p>
                         <h2 id="ingest-modal-title">
                             Thêm tài liệu vào Clutched
                         </h2>
@@ -411,7 +420,7 @@ export function IngestModal({
                 <div
                     className="guide-tabs"
                     role="tablist"
-                    aria-label="Input workflow"
+                    aria-label="Cách thêm tài liệu"
                 >
                     <button
                         type="button"
@@ -424,7 +433,7 @@ export function IngestModal({
                         }}
                     >
                         <FolderUp size={14} aria-hidden="true" />
-                        Upload PDF (Mặc định)
+                        Upload PDF
                     </button>
                     <button
                         type="button"
@@ -437,7 +446,7 @@ export function IngestModal({
                         }}
                     >
                         <FileJson size={14} aria-hidden="true" />
-                        Import JSON (Model ngoài)
+                        Import JSON
                     </button>
                 </div>
 
@@ -446,51 +455,23 @@ export function IngestModal({
                         <div className="ingest-banner ingest-banner--warn">
                             <AlertTriangle size={16} aria-hidden="true" />
                             <div className="ingest-banner__body">
-                                <strong>Local API chưa bật.</strong> Chạy lệnh
-                                này ở thư mục gốc repo để upload PDF và lưu JSON
-                                thẳng vào web (Import JSON vẫn validate &amp;
-                                tải file offline được):
-                                <div className="ingest-inline-cmd">
-                                    <code>
-                                        uv run python scripts/local_server.py
-                                    </code>
-                                    <button
-                                        type="button"
-                                        className="btn-ghost btn-sm"
-                                        onClick={handleCopyServerCmd}
-                                    >
-                                        {copiedCmd ? (
-                                            <Check
-                                                size={13}
-                                                aria-hidden="true"
-                                            />
-                                        ) : (
-                                            <Copy
-                                                size={13}
-                                                aria-hidden="true"
-                                            />
-                                        )}
-                                        {copiedCmd ? "Đã copy" : "Copy"}
-                                    </button>
-                                </div>
+                                <strong>
+                                    Chưa kết nối được dịch vụ xử lý tài liệu.
+                                </strong>{" "}
+                                {tab === "pdf"
+                                    ? "Vui lòng thử lại sau ít phút hoặc báo người quản trị bật dịch vụ tải lên."
+                                    : "Bạn vẫn có thể kiểm tra lỗi và tải file JSON về máy ngay lúc này."}
                             </div>
                         </div>
                     ) : serverStatus === "online" && caps && tab === "pdf" ? (
                         <div className="ingest-banner ingest-banner--info">
                             <CheckCircle2 size={16} aria-hidden="true" />
                             <div className="ingest-banner__body">
-                                Local API sẵn sàng · Trích xuất PDF:{" "}
-                                <strong>
-                                    {caps.pdf_engine === "none"
-                                        ? "Chưa cài (uv add pymupdf)"
-                                        : caps.pdf_engine}
-                                </strong>{" "}
-                                · OCR trang scan:{" "}
-                                <strong>
-                                    {caps.ocr_ready
-                                        ? `Bật (${caps.tesseract_langs.join(", ") || "eng"})`
-                                        : "Chưa bật"}
-                                </strong>
+                                {caps.ocr_ready
+                                    ? "Sẵn sàng nhận file PDF (hỗ trợ cả file có chữ và file scan)."
+                                    : caps.pdf_engine !== "none"
+                                      ? "Sẵn sàng nhận file PDF. Hệ thống tự giữ tên gốc, thư mục con và tách nội dung chữ."
+                                      : "Sẵn sàng lưu file PDF gốc để mở xem trực tiếp trên web."}
                             </div>
                         </div>
                     ) : null}
@@ -509,19 +490,6 @@ export function IngestModal({
                             />
                         </label>
                         <label className="guide-field">
-                            <span>Course ID (tự tạo, sửa được)</span>
-                            <input
-                                type="text"
-                                className="input"
-                                value={courseId}
-                                onChange={(event) => {
-                                    setIdTouched(true);
-                                    setCourseId(event.target.value);
-                                }}
-                                placeholder="khai-pha-du-lieu"
-                            />
-                        </label>
-                        <label className="guide-field">
                             <span>Ngôn ngữ</span>
                             <select
                                 className="select"
@@ -530,8 +498,8 @@ export function IngestModal({
                                     setLang(event.target.value as Language)
                                 }
                             >
-                                <option value="vi">vi (Tiếng Việt)</option>
-                                <option value="en">en (English)</option>
+                                <option value="vi">Tiếng Việt</option>
+                                <option value="en">English</option>
                             </select>
                         </label>
                         {tab === "pdf" ? (
@@ -543,10 +511,30 @@ export function IngestModal({
                                         setCreateDrafts(event.target.checked)
                                     }
                                 />
-                                <span>Tạo bài học nháp từ text trích xuất</span>
+                                <span>Tạo bài học nháp từ nội dung PDF</span>
                             </label>
                         ) : null}
                     </div>
+
+                    <details className="guide-note">
+                        <summary>Tùy chọn nâng cao (mã môn học)</summary>
+                        <label
+                            className="guide-field"
+                            style={{ marginTop: "0.5rem" }}
+                        >
+                            <span>Mã môn (để trống hệ thống tự tạo)</span>
+                            <input
+                                type="text"
+                                className="input"
+                                value={courseId}
+                                onChange={(event) => {
+                                    setIdTouched(true);
+                                    setCourseId(event.target.value);
+                                }}
+                                placeholder="khai-pha-du-lieu"
+                            />
+                        </label>
+                    </details>
 
                     {tab === "pdf" ? (
                         <section className="guide-section">
@@ -567,8 +555,7 @@ export function IngestModal({
                                 </p>
                                 <p className="dropzone__hint">
                                     Nhận mọi tên tiếng Việt có dấu, khoảng
-                                    trắng, thư mục con lồng nhau, PDF text lẫn
-                                    PDF scan.
+                                    trắng, thư mục con, PDF có chữ lẫn PDF scan.
                                 </p>
                                 <div className="dropzone__buttons">
                                     <button
@@ -587,7 +574,7 @@ export function IngestModal({
                                             folderInputRef.current?.click()
                                         }
                                     >
-                                        Chọn cả folder
+                                        Chọn cả thư mục
                                     </button>
                                 </div>
                                 <input
@@ -704,8 +691,7 @@ export function IngestModal({
                                                 aria-hidden="true"
                                             />
                                             Đã lưu {uploadReport.saved.length}{" "}
-                                            PDF vào &ldquo;
-                                            {uploadReport.courseId}&rdquo;
+                                            PDF
                                         </strong>
                                         <button
                                             type="button"
@@ -723,10 +709,16 @@ export function IngestModal({
                                         {uploadReport.saved.map((item) => (
                                             <li key={item.file_id}>
                                                 <strong>{item.file_id}</strong>{" "}
-                                                — {item.page_count} trang (text:{" "}
-                                                {item.text_pages}, OCR:{" "}
-                                                {item.ocr_pages}, cần OCR:{" "}
-                                                {item.needs_ocr_pages})
+                                                — {item.page_count} trang
+                                                {item.text_pages > 0
+                                                    ? `, ${item.text_pages} trang có chữ`
+                                                    : ""}
+                                                {item.ocr_pages > 0
+                                                    ? `, ${item.ocr_pages} trang đã đọc từ ảnh`
+                                                    : ""}
+                                                {item.needs_ocr_pages > 0
+                                                    ? `, ${item.needs_ocr_pages} trang scan`
+                                                    : ""}
                                                 {item.warnings.map((w, i) => (
                                                     <span
                                                         key={i}
@@ -767,7 +759,7 @@ export function IngestModal({
                                                 className="spin"
                                                 aria-hidden="true"
                                             />
-                                            Đang lưu &amp; trích xuất...
+                                            Đang tải lên &amp; xử lý...
                                         </>
                                     ) : (
                                         <>
@@ -775,7 +767,7 @@ export function IngestModal({
                                                 size={15}
                                                 aria-hidden="true"
                                             />
-                                            Upload &amp; xử lý{" "}
+                                            Tải lên &amp; xử lý{" "}
                                             {pdfs.length > 0
                                                 ? `${pdfs.length} PDF`
                                                 : "PDF"}
@@ -808,9 +800,8 @@ export function IngestModal({
                                     }}
                                 />
                                 <span className="guide-note">
-                                    Nhận 1 file <code>LessonPayload</code> hoặc
-                                    cả <code>CoursePack</code> schema 1.0 (từ
-                                    model ngoài).
+                                    Nhận file <code>.json</code> chứa 1 bài học
+                                    hoặc toàn bộ môn học đã soạn sẵn.
                                 </span>
                             </div>
 
@@ -823,7 +814,7 @@ export function IngestModal({
                                     setJsonSuccess(null);
                                     setSubmitError(null);
                                 }}
-                                placeholder="Dán JSON chuẩn schema 1.0 vào đây hoặc bấm Chọn file .json..."
+                                placeholder="Dán nội dung file .json vào đây hoặc bấm Chọn file .json..."
                             />
 
                             {jsonText.trim() ? (
@@ -841,13 +832,13 @@ export function IngestModal({
                                                     Hợp lệ (
                                                     {validation.kind ===
                                                     "course"
-                                                        ? "CoursePack"
-                                                        : "1 Lesson"}
+                                                        ? "Toàn bộ môn"
+                                                        : "1 bài học"}
                                                     ) —{" "}
                                                     {validation.stats.lessons}{" "}
                                                     bài ·{" "}
                                                     {validation.stats.blocks}{" "}
-                                                    blocks ·{" "}
+                                                    mục ·{" "}
                                                     {validation.stats.formulas}{" "}
                                                     công thức ·{" "}
                                                     {validation.stats.glossary}{" "}
@@ -863,9 +854,9 @@ export function IngestModal({
                                                     aria-hidden="true"
                                                 />
                                                 <span>
-                                                    Phát hiện{" "}
+                                                    File JSON có{" "}
                                                     {validation.errors.length}{" "}
-                                                    lỗi schema
+                                                    lỗi cần sửa
                                                 </span>
                                             </>
                                         )}
@@ -909,9 +900,11 @@ export function IngestModal({
                                                 size={15}
                                                 aria-hidden="true"
                                             />
-                                            Đã import vào &ldquo;
-                                            {jsonSuccess.courseId}&rdquo; (
-                                            {jsonSuccess.mode})
+                                            Lưu thành công (
+                                            {IMPORT_MODE_LABELS[
+                                                jsonSuccess.mode
+                                            ] ?? "đã cập nhật dữ liệu"}
+                                            )
                                         </strong>
                                         <button
                                             type="button"
@@ -939,7 +932,7 @@ export function IngestModal({
                                             size={15}
                                             aria-hidden="true"
                                         />
-                                        Tải JSON đã kiểm tra
+                                        Tải file đã kiểm tra
                                     </button>
                                 ) : null}
                                 <button
@@ -959,7 +952,7 @@ export function IngestModal({
                                                 className="spin"
                                                 aria-hidden="true"
                                             />
-                                            Đang import...
+                                            Đang lưu...
                                         </>
                                     ) : (
                                         <>
@@ -967,7 +960,7 @@ export function IngestModal({
                                                 size={15}
                                                 aria-hidden="true"
                                             />
-                                            Lưu vào web
+                                            Lưu vào thư viện
                                         </>
                                     )}
                                 </button>
